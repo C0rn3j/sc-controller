@@ -707,7 +707,8 @@ class Menu(OSDWindow):
 				y = clamp(pad_h, (pad_h + max_h) * 0.5 + y * max_h * -1, max_h - pad_h)
 				self.f.move(self.cursor, int(x), int(y))
 			else:
-				self._scon.set_stick(x, y)
+				# Keep the selected input and DPAD separate in the pacer.
+				self._scon.set_stick(x, y, source=what)
 		elif what == self._confirm_with:
 			if data[0] == 0:  # Button released
 				if self._selected and self._selected.callback:
