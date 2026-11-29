@@ -660,13 +660,12 @@ class MenuIcon(Gtk.DrawingArea):
 		icon_size = min(width, height)
 		if icon_size <= 0 or self.pb is None:
 			return
-		context = Gtk.Widget.get_style_context(self)
-		Gtk.render_background(context, cr, 0, 0, width, height)
 		scaled = self.pb.scale_simple(icon_size, icon_size, GdkPixbuf.InterpType.BILINEAR)
 		Gdk.cairo_set_source_pixbuf(cr, scaled, 0, 0)
 		cr.paint()
 		if not self.has_colors:
 			cr.set_operator(cairo.OPERATOR_IN)
-			Gdk.cairo_set_source_rgba(cr, context.get_color())
+			color = self.get_color()
+			cr.set_source_rgba(color.red, color.green, color.blue, color.alpha)
 			cr.paint()
 			cr.set_operator(cairo.OPERATOR_OVER)
