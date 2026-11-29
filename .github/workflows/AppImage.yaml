@@ -1,9 +1,9 @@
 name: Build AppImages
 
 env:
-  # pinned to 2026-11-26 snapshots
-  ANYLINUX_URL: https://github.com/pkgforge-dev/Anylinux-AppImages/raw/caa2848cc06936e00429a73adbad944da049ffc1
-  BASE_IMAGE: ghcr.io/pkgforge-dev/archlinux@sha256:22453b39680f9e84635a22733f0fbeeb06d7a5cc08a588d0d36506fca0b2e852
+  # pinned to 2026-11-28 snapshots
+  ANYLINUX_URL: https://github.com/pkgforge-dev/Anylinux-AppImages/raw/b00d53f92c825818f3d86c77bad577d79acc17d2
+  BASE_IMAGE: ghcr.io/pkgforge-dev/archlinux@sha256:69c3ae2d3f8a58cdb61b63afacc943d58f998ed4435eca2755f3cd478920d9a2
 
 on:
   workflow_call:
