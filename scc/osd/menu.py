@@ -233,7 +233,7 @@ class Menu(OSDWindow):
 			type=str,
 			metavar="option",
 			default=DEFAULT,
-			choices=(DEFAULT, SCPads.LPAD, SCPads.RPAD, SCSticks.LSTICK, SCSticks.RSTICK),
+			choices=(DEFAULT, SCPads.LPAD, SCPads.RPAD, SCPads.CPAD, SCSticks.LSTICK, SCSticks.RSTICK),
 			help="which pad or stick should be used to navigate menu",
 		)
 		self.argparser.add_argument(
@@ -456,6 +456,8 @@ class Menu(OSDWindow):
 		elif self._confirm_with == SAME:
 			if self._control_with == SCPads.RPAD:
 				self._confirm_with = SCButtons.RPADTOUCH.name
+			elif self._control_with == SCPads.CPAD:
+				self._confirm_with = SCButtons.CPADTOUCH.name
 			elif self._control_with == SCSticks.LSTICK:
 				self._confirm_with = SCButtons.LSTICKPRESS.name
 			elif self._control_with == SCSticks.RSTICK:

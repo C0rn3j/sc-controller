@@ -352,7 +352,7 @@ class MenuAction(Action, SpecialAction, HapticEnabledAction):
 				confirm_with = DEFAULT
 			if cancel_with == DEFAULT:
 				cancel_with = DEFAULT
-			if self.control_with in (SCPads.LPAD, SCPads.RPAD):
+			if self.control_with in (SCPads.LPAD, SCPads.RPAD, SCPads.CPAD):
 				args += ["--use-cursor"]
 			args += [
 				"--control-with",
@@ -380,7 +380,7 @@ class MenuAction(Action, SpecialAction, HapticEnabledAction):
 			return
 		if self.haptic:
 			params = list(params) + ["--feedback-amplitude", str(self.haptic.get_amplitude())]
-		if what in (SCPads.LPAD, SCPads.RPAD):
+		if what in (SCPads.LPAD, SCPads.RPAD, SCPads.CPAD):
 			confirm_with = self.confirm_with
 			cancel_with = self.cancel_with
 			if what == SCPads.LPAD:
@@ -388,11 +388,16 @@ class MenuAction(Action, SpecialAction, HapticEnabledAction):
 					confirm_with = SCButtons.LPAD
 				if cancel_with == DEFAULT:
 					cancel_with = SCButtons.LPADTOUCH
-			else:
+			elif what == SCPads.RPAD:
 				if confirm_with == DEFAULT:
 					confirm_with = SCButtons.RPAD
 				if cancel_with == DEFAULT:
 					cancel_with = SCButtons.RPADTOUCH
+			else:
+				if confirm_with == DEFAULT:
+					confirm_with = SCButtons.CPADPRESS
+				if cancel_with == DEFAULT:
+					cancel_with = SCButtons.CPADTOUCH
 			if not mapper.was_pressed(cancel_with):
 				self.execute(
 					mapper,
