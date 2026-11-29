@@ -30,6 +30,7 @@ RUN <<EOR
 
   # Download AnyLinux tools
   url="${ANYLINUX_URL}/useful-tools"
+  printf >&2 'AnyLinux: %s\n' "${url}"
   curl -fsSL "${url}/quick-sharun.sh" | install /dev/stdin /usr/local/bin/quick-sharun.sh
 
   # Install debloated MESA, Vulkan, Qt, GTK, libicudata, and more
@@ -57,7 +58,6 @@ RUN <<EOR
   export OUTPATH=/appimage
   export DEPLOY_PYTHON=1
   export USE_HOST_DRIVERS=1
-  export SQUASHFS_METADATA_SIDECAR=1
 
   quick-sharun.sh \
     /usr/bin/sc-controller \
