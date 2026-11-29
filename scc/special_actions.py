@@ -20,7 +20,7 @@ from scc.actions import (
 	OSDEnabledAction,
 	SpecialAction,
 )
-from scc.constants import DEFAULT, LEFT, LSTICK, RIGHT, RSTICK, SAME, STICK_PAD_MAX, SCButtons
+from scc.constants import DEFAULT, LSTICK, RSTICK, SAME, STICK_PAD_MAX, SCButtons, SCPads
 from scc.modifiers import Modifier
 from scc.tools import clamp, nameof, strip_gesture
 
@@ -352,7 +352,7 @@ class MenuAction(Action, SpecialAction, HapticEnabledAction):
 				confirm_with = DEFAULT
 			if cancel_with == DEFAULT:
 				cancel_with = DEFAULT
-			if nameof(self.control_with) in (LEFT, RIGHT):
+			if self.control_with in (SCPads.LPAD, SCPads.RPAD):
 				args += ["--use-cursor"]
 			args += [
 				"--control-with",
@@ -380,25 +380,19 @@ class MenuAction(Action, SpecialAction, HapticEnabledAction):
 			return
 		if self.haptic:
 			params = list(params) + ["--feedback-amplitude", str(self.haptic.get_amplitude())]
-		if what in (LEFT, RIGHT):
+		if what in (SCPads.LPAD, SCPads.RPAD):
 			confirm_with = self.confirm_with
 			cancel_with = self.cancel_with
-			if what == LEFT:
+			if what == SCPads.LPAD:
 				if confirm_with == DEFAULT:
 					confirm_with = SCButtons.LPAD
 				if cancel_with == DEFAULT:
 					cancel_with = SCButtons.LPADTOUCH
-			elif what == RIGHT:
+			else:
 				if confirm_with == DEFAULT:
 					confirm_with = SCButtons.RPAD
 				if cancel_with == DEFAULT:
 					cancel_with = SCButtons.RPADTOUCH
-			else: #TODO(Martin): This case never executes now after fixing the sticks and pads being mangled together
-				# Stick
-				if confirm_with == DEFAULT:
-					confirm_with = SCButtons.LSTICKPRESS
-				if cancel_with == DEFAULT:
-					cancel_with = SCButtons.B
 			if not mapper.was_pressed(cancel_with):
 				self.execute(
 					mapper,
