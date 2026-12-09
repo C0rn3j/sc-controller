@@ -101,6 +101,17 @@ if [[ ${1-} == 'daemon' ]]; then
 	shift
 	# G_ENABLE_DIAGNOSTIC=1 to get GTK deprecation logs
 	G_ENABLE_DIAGNOSTIC=1 scc-daemon debug $@
+elif [[ ${1-} == 'session' ]]; then
+	# GUI plus a private daemon; both stop when this command is killed.
+	# Prevent multiple sessions by acquiring an exclusive file lock.
+	lockfile="/tmp/scc-session.lock"
+	exec 200>"$lockfile"
+	if ! flock -n 200; then
+		echo "Another scc-session is already running." >&2
+		exit 1
+	fi
+	shift
+	G_ENABLE_DIAGNOSTIC=1 scc-session $@
 else
 	# G_ENABLE_DIAGNOSTIC=1 to get GTK deprecation logs
 	G_ENABLE_DIAGNOSTIC=1 sc-controller --debug $@

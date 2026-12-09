@@ -508,6 +508,7 @@ class DS5BluetoothHIDRawDriver:
 		self.config = config
 		self.daemon = daemon
 		for product_id in PRODUCT_IDS:
+			daemon.get_device_monitor().reserve_bluetooth(VENDOR_ID, product_id)
 			daemon.get_device_monitor().add_callback(
 				"bluetooth", VENDOR_ID, product_id, self.make_bt_hidraw_callback, None,
 			)

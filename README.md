@@ -192,6 +192,7 @@ docker build -o build-output --build-arg BASE_CODENAME=noble .
   - Optionally checkout a branch or a tag, like `main`(default) or `v0.6.2`
   - Execute `./run.sh`, this automatically builds the project into a venv called `.venv`, activates it and runs sc-controller, which in turn runs scc-daemon if one does not run already
   - If you are debugging an issue, running `./run.sh daemon` first will launch the daemon in debug mode, allowing you to launch sc-controller in another terminal with `./run.sh` - note that sc-controller launched via `run.sh` always runs in debug mode too.
+	- Use `./run.sh session` (or the installed `scc-session` command) to run the GUI with one dedicated daemon. It replaces any normal daemon; when the session exits or is killed, the daemon is stopped and the virtual controller is removed.
 
 ## AI notice
 

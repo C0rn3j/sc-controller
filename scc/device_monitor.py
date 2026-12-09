@@ -67,6 +67,19 @@ class DeviceMonitor(Monitor):
 		self.bt_addresses: dict[str, str] = {}
 		self.known_devs = {}
 		self._pending_bt = {}
+		self._reserved_bluetooth: set[tuple[int, int]] = set()
+
+	def reserve_bluetooth(self, vendor_id: int, product_id: int) -> None:
+		"""Mark a Bluetooth device as owned by a dedicated driver.
+
+		The generic evdev driver skips such devices; otherwise the same physical
+		controller could be registered twice (hidraw + evdev).
+		"""
+		self._reserved_bluetooth.add((vendor_id, product_id))
+
+	def is_bluetooth_reserved(self, vendor_id: int, product_id: int) -> bool:
+		"""Return True when a dedicated driver handles this Bluetooth device."""
+		return (vendor_id, product_id) in self._reserved_bluetooth
 
 	# removed_cb type can be None
 	def add_callback(self, subsystem: str, vendor_id: int, product_id: int, added_cb, removed_cb) -> None:

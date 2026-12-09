@@ -138,6 +138,8 @@ def get_pid_file() -> str:
 
 	~/.config/scc/daemon.pid under normal conditions.
 	"""
+	if "SCC_DAEMON_PID_FILE" in os.environ:
+		return os.environ["SCC_DAEMON_PID_FILE"]
 	return os.path.join(get_config_path(), "daemon.pid")
 
 
@@ -146,4 +148,6 @@ def get_daemon_socket() -> str:
 
 	~/.config/scc/daemon.socket under normal conditions.
 	"""
+	if "SCC_DAEMON_SOCKET" in os.environ:
+		return os.environ["SCC_DAEMON_SOCKET"]
 	return os.path.join(get_config_path(), "daemon.socket")
