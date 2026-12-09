@@ -384,6 +384,7 @@ class DS4BluetoothHIDRawController(DS4Controller):
 		if self._poller:
 			self._poller.register(self._fileno, self._poller.POLLIN, self._input)
 		self.daemon.get_device_monitor().add_remove_callback(syspath, self.close)
+		self.driver._controllers[self] = pid
 		self.daemon.add_controller(self)
 		log.debug("DS4 %s using Bluetooth/hidraw (%s)", self.get_id(), self.syspath)
 
@@ -413,6 +414,7 @@ class DS4BluetoothHIDRawController(DS4Controller):
 
 		ungrab_evdev_nodes(getattr(self, "_grabbed_evdev", None))
 		self._grabbed_evdev = []
+		self.driver._controllers.pop(self, None)
 		self.daemon.remove_controller(self)
 		self._device_file.close()
 
@@ -470,11 +472,17 @@ class DS4BluetoothHIDRawDriver:
 	def __init__(self, daemon: SCCDaemon, config: dict) -> None:
 		self.config: dict = config
 		self.daemon: SCCDaemon = daemon
+		self._controllers: dict[DS4BluetoothHIDRawController, int] = {}
+		daemon.get_device_monitor().reserve_bluetooth(VENDOR_ID, PRODUCT_ID)
+		daemon.get_device_monitor().reserve_bluetooth(VENDOR_ID, DS4_V1_PRODUCT_ID)
 		daemon.get_device_monitor().add_callback("bluetooth", VENDOR_ID, PRODUCT_ID, self.make_bt_hidraw_callback, None)
 		daemon.get_device_monitor().add_callback("bluetooth", VENDOR_ID, DS4_V1_PRODUCT_ID, self.make_bt_hidraw_callback, None)
 
 	def retry(self, syspath: str) -> None:
 		pass
+
+	def has_controller_for(self, product_id: int) -> bool:
+		return product_id in self._controllers.values()
 
 	def make_bt_hidraw_callback(self, syspath: str, vid, pid, *whatever) -> DS4BluetoothHIDRawController | None:
 		log.debug("DS4 Bluetooth callback: syspath=%s vid=%04x pid=%04x", syspath, vid, pid)
@@ -756,8 +764,12 @@ class DS4EvdevController(EvdevController):
 
 def init(daemon: SCCDaemon, config: dict) -> bool:
 	"""Register hotplug callback for DS4 device."""
+	bt_driver: DS4BluetoothHIDRawDriver | None = None
 
-	def hid_callback(device, handle) -> DS4USBController:
+	def hid_callback(device, handle) -> DS4USBController | None:
+		if bt_driver and bt_driver.has_controller_for(device.getProductID()):
+			log.info("Ignoring DS4 USB transport while Bluetooth transport is active")
+			return None
 		return DS4USBController(device, daemon, handle, None, None)
 
 	def make_evdev_device(sys_dev_path: str, *whatever):
@@ -815,7 +827,7 @@ def init(daemon: SCCDaemon, config: dict) -> bool:
 		register_hotplug_device(hid_callback, VENDOR_ID, DS4_V1_PRODUCT_ID, on_failure=fail_cb)
 		if config["drivers"].get("hiddrv"):
 			# Only enable HIDRaw support for BT connections if hiddrv is enabled
-			_drv = DS4BluetoothHIDRawDriver(daemon, config)
+			bt_driver = DS4BluetoothHIDRawDriver(daemon, config)
 		elif HAVE_EVDEV and config["drivers"].get("evdevdrv"):
 			# DS4 v.2
 			daemon.get_device_monitor().add_callback("bluetooth", VENDOR_ID, PRODUCT_ID, make_evdev_device, None)

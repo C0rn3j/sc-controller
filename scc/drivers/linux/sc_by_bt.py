@@ -29,6 +29,7 @@ except ImportError:
 from scc.constants import STICK_PAD_MAX, STICK_PAD_MIN, ControllerFlags
 from scc.tools import find_library
 
+from .evdevdrv import grab_evdev_nodes, ungrab_evdev_nodes
 from .sc_dongle import SCConfigType, SCController, SCPacketLength, SCPacketType
 
 if TYPE_CHECKING:
@@ -95,6 +96,7 @@ class Driver:
 		read_input = self._lib.read_input
 		read_input.restype = ctypes.c_int
 		read_input.argtypes = [SCByBtCPtr]
+		daemon.get_device_monitor().reserve_bluetooth(VENDOR_ID, PRODUCT_ID)
 		daemon.get_device_monitor().add_callback("bluetooth", VENDOR_ID, PRODUCT_ID, self.new_device_callback, None)
 
 	def retry(self, syspath: str) -> None:
@@ -156,6 +158,10 @@ class SCByBt(SCController):
 			self._poller.register(self._fileno, self._poller.POLLIN, self._input)
 		self.daemon.get_device_monitor().add_remove_callback(syspath, self.close)
 		self.read_serial()
+		self._closed: bool = False
+		# The kernel exposes the same physical controller through evdev as well.
+		# Grab those nodes so games only see SCC's virtual controller.
+		self._grabbed_evdev = grab_evdev_nodes(self._device_file.name)
 		self.configure()
 		self.flush()
 		self.daemon.add_controller(self)
@@ -284,8 +290,13 @@ class SCByBt(SCController):
 		self.flush()
 
 	def close(self, *a) -> None:
+		if getattr(self, "_closed", False):
+			return
+		self._closed = True
 		if self._poller:
 			self._poller.unregister(self._fileno)
+		ungrab_evdev_nodes(getattr(self, "_grabbed_evdev", None))
+		self._grabbed_evdev = []
 		self.daemon.remove_controller(self)
 		self._device_file.close()
 

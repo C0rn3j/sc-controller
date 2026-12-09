@@ -417,6 +417,15 @@ class EvdevDriver:
 		try:
 			dev = evdev.InputDevice(eventnode)
 			assert dev.path == eventnode
+			info = dev.info
+			if (
+				info.bustype == ecodes.BUS_BLUETOOTH
+				and self.daemon is not None
+				and self.daemon.get_device_monitor().is_bluetooth_reserved(info.vendor, info.product)
+			):
+				log.debug("Skipping evdev node %s handled by a dedicated Bluetooth driver", eventnode)
+				dev.close()
+				return False
 			config_fn = "evdev-{}.json".format(dev.name.strip().replace("/", ""))
 			config_file = os.path.join(get_config_path(), "devices", config_fn)
 		except OSError as ose:
