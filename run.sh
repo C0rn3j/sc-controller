@@ -101,6 +101,10 @@ if [[ ${1-} == 'daemon' ]]; then
 	shift
 	# G_ENABLE_DIAGNOSTIC=1 to get GTK deprecation logs
 	G_ENABLE_DIAGNOSTIC=1 scc-daemon debug $@
+elif [[ ${1-} == 'session' ]]; then
+	# GUI plus a private daemon; both stop when this command is killed.
+	shift
+	G_ENABLE_DIAGNOSTIC=1 scc-session $@
 else
 	# G_ENABLE_DIAGNOSTIC=1 to get GTK deprecation logs
 	G_ENABLE_DIAGNOSTIC=1 sc-controller --debug $@
