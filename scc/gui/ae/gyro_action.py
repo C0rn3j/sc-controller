@@ -8,7 +8,7 @@ from scc.actions import Action, GyroAbsAction, GyroAction, MouseAbsAction, Mouse
 from scc.constants import LSTICK, ROLL, YAW, SCButtons
 from scc.gui.ae import AEComponent
 from scc.gui.parser import GuiActionParser
-from scc.modifiers import ModeModifier, SensitivityModifier
+from scc.modifiers import DeadzoneModifier, FeedbackModifier, ModeModifier, SensitivityModifier
 from scc.special_actions import CemuHookAction
 from scc.tools import _, nameof
 from scc.uinput import Axes, Rels
@@ -156,8 +156,7 @@ class GyroActionComponent(AEComponent):
 			return True
 		if is_gyro_enable(action):
 			action = next(itertools.islice(action.mods.values(), 0, 1)) or action.default
-			if isinstance(action, SensitivityModifier):
-				action = action.action
+			action = strip_gyro_modifiers(action)
 		if isinstance(action, GyroAction):  # Takes GyroAbsAction as well
 			ap = action.parameters
 			if (len(ap) == 3 and not ap[1]) or len(ap) == 2:
@@ -284,6 +283,17 @@ class GyroActionComponent(AEComponent):
 		self.editor.set_action(action)
 
 
+def strip_gyro_modifiers(action: Action) -> Action:
+	"""Return action without the modifiers that the "More..." panel sets for gyro.
+
+	With a Gyro Enable/Disable Button, the editor puts these modifiers inside
+	the ModeModifier, so they have to be looked through to find the gyro action.
+	"""
+	while isinstance(action, (SensitivityModifier, DeadzoneModifier, FeedbackModifier)):
+		action = action.action
+	return action
+
+
 def is_gyro_enable(modemod) -> bool:
 	"""Return True if ModeModifier instance is used to create 'Gyro Enable Button'."""
 	if isinstance(modemod, ModeModifier):
@@ -297,8 +307,7 @@ def is_gyro_enable(modemod) -> bool:
 				action = modemod.default
 			else:
 				return False
-		if isinstance(action, SensitivityModifier):
-			action = action.action
+		action = strip_gyro_modifiers(action)
 		if isinstance(action, ModeModifier):
 			return False
 		if isinstance(action, MouseAction):

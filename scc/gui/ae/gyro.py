@@ -8,7 +8,7 @@ import logging
 from scc.actions import Action, AxisAction, GyroAbsAction, GyroAction, MultiAction, NoAction, RangeOP
 from scc.constants import LSTICK, SCButtons
 from scc.gui.ae import AEComponent, describe_action
-from scc.gui.ae.gyro_action import TRIGGERS, fill_buttons, is_gyro_enable
+from scc.gui.ae.gyro_action import TRIGGERS, fill_buttons, is_gyro_enable, strip_gyro_modifiers
 from scc.gui.simple_chooser import SimpleChooser
 from scc.modifiers import ModeModifier
 from scc.tools import _, ensure_size, nameof
@@ -54,6 +54,7 @@ class GyroComponent(AEComponent):
 				self.select_gyro_button(b)
 			else:
 				self.select_gyro_button(None)
+			action = strip_gyro_modifiers(action)
 
 			actions = [action]
 			if isinstance(action, MultiAction):
@@ -75,7 +76,8 @@ class GyroComponent(AEComponent):
 
 	def handles(self, mode, action):
 		if is_gyro_enable(action):
-			action = next(itertools.islice(action.mods.values(), 0, 1))
+			action = next(itertools.islice(action.mods.values(), 0, 1)) or action.default
+			action = strip_gyro_modifiers(action)
 		if isinstance(action, GyroAction):  # Takes GyroAbsAction as well
 			return True
 		if isinstance(action, MultiAction):

@@ -14,6 +14,7 @@ from gi.repository import GLib, Gtk
 from scc.actions import Action, NoAction, RingAction, TriggerAction
 from scc.constants import CUT, LINEAR, MINIMUM, ROUND, TRIGGER_CLICK, HapticPos, SCButtons
 from scc.gui.ae import AEComponent
+from scc.gui.ae.gyro_action import is_gyro_enable
 from scc.gui.controller_widget import GYROS, PADS, PRESSABLE, STICKS, TRIGGERS
 from scc.gui.dwsnc import headerbar
 from scc.gui.editor import Editor
@@ -628,9 +629,9 @@ class ActionEditor(Editor):
 			args = []
 			for k in action.mods:
 				if action.mods[k] is not None:
-					args += [k, self.generate_modifiers(ActionEditor.strip_modifiers(action.mods[k]))]
+					args += [k, self.generate_modifiers(ActionEditor.strip_modifiers(action.mods[k]), from_custom)]
 			if action.default:
-				args += [self.generate_modifiers(ActionEditor.strip_modifiers(action.default))]
+				args += [self.generate_modifiers(ActionEditor.strip_modifiers(action.default), from_custom)]
 			return ModeModifier(*args)
 
 		cm = action.get_compatible_modifiers()
@@ -725,6 +726,18 @@ class ActionEditor(Editor):
 
 		Return action without parsed modifiers.
 		"""
+		if self._mode == Action.AC_GYRO and is_gyro_enable(action):
+			# With a Gyro Enable/Disable Button, the modifiers are inside the
+			# ModeModifier (see generate_modifiers). Load them from there and
+			# return the ModeModifier without them, as is done below for
+			# modifiers applied directly to the action.
+			args = []
+			for button, child in action.mods.items():
+				args += [button, self.load_modifiers(child, index)]
+			if action.default:
+				args.append(self.load_modifiers(action.default, index))
+			return ModeModifier(*args)
+
 		cbRequireClick = self.builder.get_object("cbRequireClick")
 		sclRotation = self.builder.get_object("sclRotation")
 		cbOSD = self.builder.get_object("cbOSD")
